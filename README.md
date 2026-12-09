@@ -6,7 +6,7 @@ STC-YOLO combines a shallow P2 detection branch, the Circular Enhancement Module
 
 ## Repository scope
 
-This is a **code-only distribution**. It contains model source, model configurations, a portable training template and a command-line entry point. Dataset files, partition manifests, reference annotations, cached predictions, measured result tables, trained checkpoints and local machine/runtime records are not distributed here. Users supply their own authorized inputs and checkpoints. The code alone does not reproduce the manuscript's reported numerical results.
+This repository provides the STC-YOLO implementation, model configurations, a portable training template and a command-line entry point. Dataset files, partition manifests, reference annotations, cached predictions, measured result tables, trained checkpoints and local machine/runtime records are not distributed here. Users supply their own authorized inputs and checkpoints. The code alone does not reproduce the manuscript's reported numerical results.
 
 The bundled `ultralytics/` directory contains the framework source used by the custom implementation. In particular, `ultralytics/data/` contains Python data-loading code, not a dataset. The snapshot is based on Ultralytics 8.3.82 and retains its original source notices and license. Install this local source when using the custom models.
 
