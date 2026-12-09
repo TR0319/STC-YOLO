@@ -1,0 +1,52 @@
+name: Import code-only source
+on:
+  push:
+    paths:
+      - STC-YOLO_GitHub_CodeOnly.zip
+      - .github/workflows/import-code-only.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and unpack source
+        shell: python
+        run: |
+          import hashlib
+          import subprocess
+          import zipfile
+          from pathlib import Path, PurePosixPath
+          bundle = Path("STC-YOLO_GitHub_CodeOnly.zip")
+          expected = "47abb6a3a64c03a2d7afe9128e60051415515b16961988cbbf98431239c081fa"
+          assert hashlib.sha256(bundle.read_bytes()).hexdigest() == expected
+          files = []
+          total = 0
+          with zipfile.ZipFile(bundle) as archive:
+              entries = [item for item in archive.infolist() if not item.is_dir()]
+              assert len(entries) == 173
+              for item in entries:
+                  source = PurePosixPath(item.filename)
+                  assert not source.is_absolute()
+                  assert len(source.parts) > 1 and source.parts[0] == "STC-YOLO"
+                  assert ".." not in source.parts
+                  relative = PurePosixPath(*source.parts[1:])
+                  assert relative.parts[0] not in (".git", ".github")
+                  assert str(relative) not in files
+                  content = archive.read(item)
+                  destination = Path(str(relative))
+                  destination.parent.mkdir(parents=True, exist_ok=True)
+                  destination.write_bytes(content)
+                  files.append(str(relative))
+                  total += len(content)
+          assert total == 2263941
+          subprocess.check_call(["git", "add", "--force", "--", *files])
+      - name: Publish source tree
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -- STC-YOLO_GitHub_CodeOnly.zip .github/workflows/import-code-only.yml
+          git commit -m "Publish audited code-only source"
+          git push origin HEAD:main
